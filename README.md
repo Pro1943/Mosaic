@@ -1,152 +1,150 @@
-<p align="center">
+<div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="./public/mosaic-mark-dark.svg">
-    <img src="./public/mosaic-mark.svg" width="54" alt="Mosaic mark">
+    <img src="./public/mosaic-mark.svg" width="64" alt="Mosaic">
   </picture>
-</p>
 
-<h1 align="center">Mosaic</h1>
+  <h1>Mosaic</h1>
+  <p><strong>Because one perspective never tells the whole story.</strong></p>
+  <p>Compare how independent outlets report the same event. See shared claims, differences in framing, and the original coverage behind each story.</p>
 
-<h3 align="center">Because one perspective never tells the whole story.</h3>
+  <p>
+    <a href="https://mosaicnews-web.vercel.app"><strong>Open the app</strong></a>
+    &nbsp;·&nbsp;
+    <a href="https://github.com/pro1943/mosaic-api"><strong>Explore the API</strong></a>
+  </p>
 
-<p align="center">
-  Mosaic brings reporting together, makes common ground visible, and leaves room for the differences that matter.
-</p>
-
-<p align="center">
-  <a href="https://mosaicnews-web.vercel.app"><strong>Explore Mosaic</strong></a>
-  &nbsp;&nbsp;|&nbsp;&nbsp;
-  <a href="https://github.com/pro1943/mosaic-api">How the analysis works</a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Next.js-16.3-black?logo=nextdotjs" alt="Next.js 16.3">
-  <img src="https://img.shields.io/badge/React-19-149eca?logo=react" alt="React 19">
-  <img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript" alt="TypeScript 5.7">
-  <img src="https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel" alt="Deployed on Vercel">
-</p>
-
-<br>
+  <p>
+    <img src="https://img.shields.io/badge/Next.js-16.3-111111?style=flat-square" alt="Next.js 16.3">
+    <img src="https://img.shields.io/badge/React-19-149eca?style=flat-square" alt="React 19">
+    <img src="https://img.shields.io/badge/TypeScript-5.7-3178c6?style=flat-square" alt="TypeScript 5.7">
+    <img src="https://img.shields.io/badge/Hosting-Vercel-111111?style=flat-square" alt="Hosted on Vercel">
+  </p>
+</div>
 
 <p align="center">
-  <img src="./images/lander-dark.png" width="100%" alt="Mosaic landing page in dark mode">
+  <img src="./images/lander-dark.png" width="100%" alt="Mosaic home page in dark mode">
 </p>
 
-## The news is rarely one story
+## What Mosaic does
 
-Every outlet chooses a lens: what leads, what is left out, whose words are quoted, and what context is considered essential. Reading widely is valuable, but it should not require opening ten tabs and mentally reconciling every version yourself.
+News coverage is shaped by choices: which facts lead, which voices are quoted, and what context receives attention. Mosaic brings reports about the same developing story together so readers can compare those choices without losing sight of the original sources.
 
-Mosaic is built for that gap. It follows a developing story across independent reporting outlets and gives the reader a clearer map of the coverage, without pretending disagreement is a problem to be erased.
+The goal is not to decide which outlet is right. Mosaic organizes the available reporting to make common ground, distinct claims, and differences in emphasis easier to examine.
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <h3>Common ground</h3>
-      <p>See the material claims that reporting outlets independently support.</p>
-    </td>
-    <td width="33%" valign="top">
-      <h3>Different lenses</h3>
-      <p>Notice where coverage diverges in emphasis, framing, interpretation, and tone.</p>
-    </td>
-    <td width="33%" valign="top">
-      <h3>Original reporting</h3>
-      <p>Follow every comparison back to the source articles and make up your own mind.</p>
-    </td>
-  </tr>
-</table>
+## Explore the experience
 
-<br>
+### Browse a multi-source feed
 
-## A story, seen from more than one angle
-
-### Start with the coverage
-
-The feed groups reporting about the same event into one considered story card. It foregrounds current, multi-source coverage and shows exactly when the underlying reporting was published.
+Story cards group recent coverage of the same event and show how many reporting outlets are represented. Load more stories as the feed updates.
 
 <p align="center">
-  <img src="./images/news-page.png" width="100%" alt="Mosaic multi-source news feed">
+  <img src="./images/news-page.png" width="100%" alt="Mosaic news feed with grouped multi-source story cards">
 </p>
 
-### Then follow the evidence
+### Compare the reporting
 
-Open a story to see the reporting outlets behind it, the degree of source overlap, and a synthesis that distinguishes shared claims from meaningful differences. Mosaic does not replace the reporting; it makes the path through it easier to follow.
+Open a story to review its sources, compare material claims, and read a synthesis of where coverage aligns or differs. Source-overlap metrics are calculated from the structured comparison data, and links lead back to the publisher coverage.
 
 <p align="center">
-  <img src="./images/article-page.png" width="100%" alt="Mosaic article comparison page">
+  <img src="./images/article-page.png" width="100%" alt="Mosaic story comparison showing source overlap and publisher coverage">
 </p>
 
-### Read in the way that suits you
+### Choose a theme
 
-Mosaic keeps the same calm, editorial visual language in light and dark mode, including its mark and favicon.
+The interface supports light and dark themes, with the mark and browser icon adapting to the selected appearance.
 
 <p align="center">
-  <img src="./images/lander-white.png" width="49%" alt="Mosaic landing page in light mode">
-  <img src="./images/lander-dark.png" width="49%" alt="Mosaic landing page in dark mode">
+  <img src="./images/lander-white.png" width="49%" alt="Mosaic home page in light mode">
+  <img src="./images/lander-dark.png" width="49%" alt="Mosaic home page in dark mode">
 </p>
 
-## Built to stay close to the sources
+## How it works
 
-Mosaic groups recent coverage from independent outlets, compares material claims, calculates the source-overlap percentage from structured comparison data, and links readers back to the original work. It does not declare a source correct or turn disagreement into a verdict.
+```text
+Browser
+  └─ Mosaic web app (this repository)
+       └─ Mosaic API
+            ├─ gathers and clusters recent coverage
+            ├─ generates claim comparisons and narratives
+            └─ returns story data to the web app
+```
 
-The web experience is a responsive Next.js application connected to the [Mosaic API](https://github.com/pro1943/mosaic-api), which handles ingestion, clustering, source comparison, and synthesis.
+The web app is the reader-facing Next.js application. The separately deployed [Mosaic API](https://github.com/pro1943/mosaic-api) handles news ingestion, topic clustering, on-demand analysis, and data access. The API uses Supabase for persistence and configured AI and news providers behind its service boundary.
 
-<details>
-  <summary><strong>Run the frontend locally</strong></summary>
+Full-text enrichment is requested when a story is opened, not while the feed is being assembled. When full text is unavailable for enough distinct outlets, the API can fall back to the provider summaries.
 
-  <br>
+## Run locally
 
-  **Requirements**
+### Prerequisites
 
-  - Node.js 20 or newer
-  - pnpm 10 or newer
-  - A running Mosaic API instance
+- Node.js 20 or newer
+- pnpm 10 or newer
+- A reachable Mosaic API instance
 
-  ```powershell
-  pnpm install
-  Copy-Item .env.example .env
-  pnpm dev
-  ```
+### Start the web app
 
-  Open [http://localhost:3000](http://localhost:3000).
+```bash
+git clone https://github.com/pro1943/mosaic.git
+cd mosaic
+pnpm install
+```
 
-  Configure the frontend to use a local API instance with:
+Create a local environment file:
 
-  ```env
-  NEXT_PUBLIC_MOSAIC_API_URL=http://localhost:3001
-  ```
+```powershell
+Copy-Item .env.example .env.local
+```
 
-  If the variable is omitted, Mosaic uses the deployed API.
-</details>
+On macOS or Linux, use `cp .env.example .env.local`.
 
-<details>
-  <summary><strong>Frontend stack</strong></summary>
+Set `NEXT_PUBLIC_MOSAIC_API_URL` in `.env.local` to the base URL of the API. For a local API running on port `3001`:
 
-  <br>
+```env
+NEXT_PUBLIC_MOSAIC_API_URL=http://localhost:3001
+```
 
-  | Area | Technology |
-  | --- | --- |
-  | Application | Next.js 16, React 19, TypeScript |
-  | Interface | Tailwind CSS 4, shadcn/ui, Lucide |
-  | Motion | Motion |
-  | Analytics | Vercel Analytics |
-  | Data layer | Mosaic API and Supabase |
-</details>
+Start the frontend:
 
-<details>
-  <summary><strong>Commands</strong></summary>
+```bash
+pnpm dev
+```
 
-  <br>
+Open [http://localhost:3000](http://localhost:3000). The API URL is required by the browser-side client; use the deployed API URL or run the API locally. See the [Mosaic API repository](https://github.com/pro1943/mosaic-api) for its setup and configuration.
 
-  | Command | Description |
-  | --- | --- |
-  | `pnpm dev` | Start the development server |
-  | `pnpm build` | Create a production build |
-  | `pnpm start` | Serve the production build |
-  | `pnpm typecheck` | Run TypeScript validation |
-</details>
+> [!IMPORTANT]
+> `NEXT_PUBLIC_MOSAIC_API_URL` is included in the client bundle. It should contain only the API base URL—never API keys or other secrets.
 
-<br>
+## Project structure
 
-<p align="center">
-  <a href="https://mosaicnews-web.vercel.app">mosaicnews-web.vercel.app</a>
-</p>
+| Path | Purpose |
+| --- | --- |
+| `app/` | Next.js routes, layouts, and global styles |
+| `components/` | Landing page, news feed, article comparison, and shared UI |
+| `components/ui/` | Reusable interface components |
+| `lib/mosaic/` | API URL helpers and frontend data types |
+| `public/` | Mosaic marks and browser assets |
+| `images/` | Screenshots used in this README |
+
+## Technology
+
+| Area | Tools |
+| --- | --- |
+| Web application | Next.js App Router, React, TypeScript |
+| Styling and components | Tailwind CSS, Base UI, shadcn |
+| Icons and motion | Lucide React, Motion |
+| Analytics | Vercel Analytics |
+| Backend integration | Mosaic API |
+
+## Commands
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the development server |
+| `pnpm typecheck` | Run the TypeScript compiler without emitting files |
+| `pnpm build` | Create an optimized production build |
+| `pnpm start` | Serve the production build |
+
+<div align="center">
+  <sub><a href="https://mosaicnews-web.vercel.app">Explore Mosaic</a></sub>
+</div>
