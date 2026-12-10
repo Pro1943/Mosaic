@@ -145,6 +145,18 @@ Open [http://localhost:3000](http://localhost:3000). The API URL is required by 
 | `pnpm build` | Create an optimized production build |
 | `pnpm start` | Serve the production build |
 
+## What's Next
+
+These are proposed directions, not release commitments. Priorities may change as Mosaic evolves.
+
+- **Strengthen the core experience:** Add automated browser coverage for feed loading, pagination, story comparison, and enrichment-fallback states.
+- **Improve accessibility and mobile use:** Review keyboard navigation, screen-reader support, and dense comparison layouts on smaller screens.
+- **Make discovery more flexible:** Explore filters for topics, time range, language, and source, alongside ways to save or share stories.
+
+## License
+
+Original project code is licensed under the [MIT License](./LICENSE). Third-party libraries, media, and trademarks remain subject to their respective licenses and terms.
+
 <div align="center">
   <sub><a href="https://mosaicnews-web.vercel.app">Explore Mosaic</a></sub>
 </div>
