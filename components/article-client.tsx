@@ -17,11 +17,13 @@ type TopicResponse = {
 
 type ComparisonResponse = {
   comparison?: ComparisonAnalysis
+  enrichmentMode?: 'fulltext' | 'partial' | 'fallback' | 'disabled'
   error?: MosaicError
 }
 
 type NarrativeResponse = {
   narrative?: NarrativeAnalysis
+  enrichmentMode?: 'fulltext' | 'partial' | 'fallback' | 'disabled'
   error?: MosaicError
 }
 
@@ -33,12 +35,19 @@ export function ArticleClient({ topicId }: { topicId: string }) {
   const [metaError, setMetaError] = useState<MosaicError | null>(null)
   const [comparisonError, setComparisonError] = useState<MosaicError | null>(null)
   const [narrativeError, setNarrativeError] = useState<MosaicError | null>(null)
+  const [enrichmentNotice, setEnrichmentNotice] = useState<string | null>(null)
 
   useEffect(() => {
     if (metaError) {
       router.push(`/error?code=${encodeURIComponent(metaError.code)}&message=${encodeURIComponent(metaError.message)}`)
     }
   }, [metaError, router])
+
+  useEffect(() => {
+    if (!enrichmentNotice) return
+    const timeout = setTimeout(() => setEnrichmentNotice(null), 6_000)
+    return () => clearTimeout(timeout)
+  }, [enrichmentNotice])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -53,6 +62,7 @@ export function ArticleClient({ topicId }: { topicId: string }) {
     }
 
     async function load() {
+      setEnrichmentNotice(null)
       try {
         const { response, payload } = await requestJson<TopicResponse>(getApiUrl(`/api/topics/${encodeURIComponent(topicId)}`))
         if (!response.ok || payload.error || !payload.topic) {
@@ -75,6 +85,11 @@ export function ArticleClient({ topicId }: { topicId: string }) {
             setComparisonError(payload.error ?? { code: `HTTP_${response.status}`, message: response.statusText })
           } else {
             setComparison(payload.comparison)
+            if (payload.enrichmentMode === 'fallback') {
+              setEnrichmentNotice('FreeNewsAPI enrichment failed. Using available article summaries instead.')
+            } else if (payload.enrichmentMode === 'partial') {
+              setEnrichmentNotice('Some articles could not be enriched. Continuing with available full text and summaries.')
+            }
           }
         } catch (error) {
           if (!controller.signal.aborted) {
@@ -117,6 +132,15 @@ export function ArticleClient({ topicId }: { topicId: string }) {
   return (
     <main className="mx-auto max-w-6xl px-5 py-10 md:px-8 md:py-14">
       <BackLink />
+      {enrichmentNotice ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed left-1/2 top-5 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 rounded-xl border border-amber-300 bg-amber-50 px-5 py-3 text-sm text-amber-950 shadow-lg dark:border-amber-400/40 dark:bg-amber-950 dark:text-amber-100"
+        >
+          {enrichmentNotice}
+        </div>
+      ) : null}
       <div className="grid gap-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.72fr)] lg:gap-20">
         <article>
           {topic ? <SourceChips sources={topic.sources} /> : null}

@@ -1,0 +1,168 @@
+modules:
+  - name: web_shell
+    kind: utility
+    source_loc: "components/mosaic-shell.tsx:8"
+    used_by_units: [web-home, web-news-feed, web-article-detail, web-error-page]
+    fields:
+      - {name: Logo, type: "React component"}
+      - {name: Header, type: "React component"}
+      - {name: Footer, type: "React component"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Shared page chrome and navigation used by all routed web screens."
+  - name: web_root_layout
+    kind: config
+    source_loc: "app/layout.tsx:6"
+    used_by_units: [web-home, web-news-feed, web-article-detail, web-error-page]
+    fields:
+      - {name: RootLayout, type: "React component"}
+      - {name: metadata, type: "Next.js Metadata"}
+      - {name: viewport, type: "Next.js Viewport"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Provides the shared document, metadata, theme provider, global CSS, and production analytics."
+  - name: web_theme
+    kind: store
+    source_loc: "components/theme-provider.tsx:25"
+    used_by_units: [web-home, web-news-feed, web-article-detail, web-error-page]
+    fields:
+      - {name: ThemeProvider, type: "React context provider"}
+      - {name: ThemeToggle, type: "React component"}
+      - {name: applyTheme, type: "(Theme) => void"}
+      - {name: localStorage:mosaic-theme, type: "browser local-storage key"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Theme state is shared through the root context and persisted in browser local storage."
+  - name: web_api_client
+    kind: utility
+    source_loc: "lib/mosaic/api.ts:1"
+    used_by_units: [web-home, web-news-feed, web-article-detail]
+    fields:
+      - {name: getApiBaseUrl, type: "() => string"}
+      - {name: getApiUrl, type: "(path: string) => string"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Centralizes public API base URL lookup and slash normalization."
+  - name: web_types
+    kind: dto
+    source_loc: "lib/mosaic/types.ts:1"
+    used_by_units: [web-news-feed, web-article-detail]
+    fields:
+      - {name: HomeStory, type: "JSON response type"}
+      - {name: TopicMeta, type: "JSON response type"}
+      - {name: ComparisonAnalysis, type: "JSON response type"}
+      - {name: NarrativeAnalysis, type: "JSON response type"}
+      - {name: MosaicError, type: "JSON response type"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Browser-side API DTOs; structurally mirror types in the separate API repository."
+  - name: web_error_panel
+    kind: utility
+    source_loc: "components/mosaic-error.tsx:4"
+    used_by_units: [web-news-feed, web-article-detail]
+    fields:
+      - {name: ErrorPanel, type: "(error: MosaicError) => React component"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Renders shared limited-perspective and general API error states."
+  - name: web_app_error_boundary
+    kind: utility
+    source_loc: "app/error.tsx:10"
+    used_by_units: [web-home, web-news-feed, web-article-detail, web-error-page]
+    fields:
+      - {name: GlobalError, type: "(error, reset) => React component"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Next.js app-level error boundary with logging and recovery/navigation controls."
+  - name: web_gradient_button
+    kind: utility
+    source_loc: "components/ui/gradient-button.tsx:128"
+    used_by_units: [web-home, web-news-feed, web-article-detail, web-error-page]
+    fields:
+      - {name: GradientButton, type: "React button component"}
+      - {name: ColorVariant, type: "teal | emerald | purple | orange"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Shared call-to-action and recovery control. Also used by the app error boundary."
+  - name: api_pipeline
+    kind: utility
+    source_loc: "../mosaic-api/lib/mosaic/pipeline.ts:81"
+    used_by_units: [api-home-feed, api-home-status, api-home-more, api-topic-comparison, api-topic-narrative]
+    fields:
+      - {name: getCachedHomepage, type: "(limit?: number, offset?: number) => Promise<HomeStory[]>"}
+      - {name: refreshSegment, type: "(segment?: initial | rest | all) => Promise"}
+      - {name: generateMoreHomepageCards, type: "(count?: number) => Promise<HomeStory[]>"}
+      - {name: getOrCreateComparison, type: "(topicId: string) => Promise<ComparisonAnalysis>"}
+      - {name: getOrCreateNarrative, type: "(topicId: string) => Promise<NarrativeAnalysis>"}
+    god_class: true
+    split_candidate: true
+    migration_strategy: split
+    notes: "Coordinates ingestion, homepage generation, cache orchestration, and AI analysis for multiple endpoints."
+  - name: api_db
+    kind: utility
+    source_loc: "../mosaic-api/lib/mosaic/db.ts:49"
+    used_by_units: [api-home-feed, api-home-status, api-topic-metadata, api-flush-articles]
+    fields:
+      - {name: getLastIngestionAt, type: "() => Promise<Date | null>"}
+      - {name: getPreferredHomeStories, type: "(limit?: number, offset?: number) => Promise<HomeStory[]>"}
+      - {name: getTopicMeta, type: "(topicId: string) => Promise<TopicMeta>"}
+      - {name: deleteInvalidTopics, type: "(topicIds?: string[]) => Promise<void>"}
+      - {name: FRESHNESS_THRESHOLD_MS, type: "number"}
+    god_class: true
+    split_candidate: true
+    migration_strategy: split
+    notes: "Owns Supabase query/data-mapping functions for both feed freshness and topic/article cache operations."
+  - name: api_supabase
+    kind: utility
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:6"
+    used_by_units: [api-readiness, api-home-status, api-flush-cache, api-flush-articles]
+    fields:
+      - {name: getSupabaseAdmin, type: "() => SupabaseClient"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Lazily creates one process-local Supabase service-role client."
+  - name: api_env
+    kind: utility
+    source_loc: "../mosaic-api/lib/mosaic/env.ts:14"
+    used_by_units: [api-home-feed, api-home-more, api-topic-metadata, api-topic-comparison, api-topic-narrative]
+    fields:
+      - {name: getEnv, type: "(name: RequiredEnvKey) => string"}
+      - {name: getOptionalEnv, type: "(name: string) => string | undefined"}
+      - {name: toMosaicError, type: "(error: unknown, fallbackCode?: string) => MosaicError"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Provides environment lookup and normalized API error payloads."
+  - name: api_rate_limit
+    kind: store
+    source_loc: "../mosaic-api/lib/mosaic/rateLimit.ts:23"
+    used_by_units: [api-topic-comparison, api-topic-narrative]
+    fields:
+      - {name: checkRateLimit, type: "(key: string, maxRequests?: number, windowMs?: number) => boolean"}
+      - {name: getClientIp, type: "(request: Request) => string"}
+      - {name: windows, type: "process-local Map<string, WindowEntry>"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Process-local sliding-window state; limits are not shared across API instances."
+  - name: api_cors_middleware
+    kind: config
+    source_loc: "../mosaic-api/middleware.ts:56"
+    used_by_units: [api-health, api-readiness, api-home-feed, api-home-status, api-home-more, api-topic-metadata, api-topic-comparison, api-topic-narrative, api-flush-cache, api-flush-articles]
+    fields:
+      - {name: middleware, type: "(request: NextRequest) => NextResponse"}
+      - {name: isAllowedOrigin, type: "(origin: string) => boolean"}
+      - {name: SERVER_ROUTES, type: "RegExp[]"}
+    god_class: false
+    split_candidate: false
+    migration_strategy: wrap
+    notes: "Applies CORS and origin rejection to the API routes and /health through the configured matcher."

@@ -1,0 +1,21 @@
+unit: web-news-feed
+bindings:
+  - type: route-declaration
+    name: "Next.js App Router page"
+    source_loc: "app/news/page.tsx:4"
+    target: "GET /news"
+    must_appear_in_target: true
+    notes: "Server page composes shared shell and the NewsClient."
+  - type: convention
+    name: "Client component mount/unmount effects and browser timers"
+    source_loc: "components/news-client.tsx:74"
+    target: "NewsClient"
+    must_appear_in_target: true
+    notes: "Mount effect owns status polling and cleanup; state hooks drive feed/loading/error rendering."
+runtime_config:
+  - key: NEXT_PUBLIC_MOSAIC_API_URL
+    source_loc: "lib/mosaic/api.ts:2"
+    source: env
+    default_value: "Next config rewrite has a deployed API fallback; client URL helper throws if unset."
+    must_appear_in_target: true
+    notes: "Used for status, feed, and more-stories HTTP requests."

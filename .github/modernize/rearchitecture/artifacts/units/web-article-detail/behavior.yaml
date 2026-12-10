@@ -1,0 +1,30 @@
+unit: web-article-detail
+side_effects:
+  - source_loc: "components/article-client.tsx:101"
+    effect: "Loads topic metadata, then starts comparison and narrative requests in parallel; requests are no-store and aborted when the component unmounts."
+    must_preserve: true
+branches:
+  - source_loc: "components/article-client.tsx:59"
+    condition: "Topic metadata request fails, returns non-JSON, or lacks topic."
+    behavior: "Set metadata error and navigate to /error with encoded code/message."
+    must_preserve: true
+  - source_loc: "components/article-client.tsx:145"
+    condition: "Narrative error code is INSUFFICIENT_TOPIC_SOURCES."
+    behavior: "Show multi-source comparison unavailable and a link to the available source."
+    must_preserve: true
+  - source_loc: "components/article-client.tsx:101"
+    condition: "Comparison or narrative request fails independently."
+    behavior: "Render an error for that panel while retaining any successful topic/analysis data."
+    must_preserve: true
+  - source_loc: "components/article-client.tsx:227"
+    condition: "Topic has fewer than two sources."
+    behavior: "Show overlap as N/A and explain that multiple independent sources are required."
+    must_preserve: true
+error_paths:
+  - source_loc: "components/article-client.tsx:47"
+    trigger: "API returns non-JSON, non-OK response, or request rejects."
+    outcome: "Convert failure to endpoint-specific MosaicError and show panel/navigation behavior appropriate to metadata, comparison, or narrative."
+    contract: "Response errors retain code/message; comparison/narrative endpoints may return 400 INSUFFICIENT_TOPIC_SOURCES."
+    must_preserve: true
+concurrency:
+  model: event-loop

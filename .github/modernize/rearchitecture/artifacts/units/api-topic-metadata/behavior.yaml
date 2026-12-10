@@ -1,0 +1,19 @@
+unit: api-topic-metadata
+side_effects: []
+branches:
+  - source_loc: "../mosaic-api/app/api/topics/[topicId]/route.ts:12"
+    condition: "Topic metadata is found in homepage_story_cache."
+    behavior: "Return {topic} and cache-control s-maxage=60, stale-while-revalidate=300, stale-if-error=600."
+    must_preserve: true
+  - source_loc: "../mosaic-api/lib/mosaic/db.ts:596"
+    condition: "No homepage cache row exists for topicId."
+    behavior: "Raise TOPIC_NOT_FOUND, which the route serializes as an HTTP 500 error envelope."
+    must_preserve: true
+error_paths:
+  - source_loc: "../mosaic-api/app/api/topics/[topicId]/route.ts:19"
+    trigger: "Topic lookup, source retrieval, or serialization path throws."
+    outcome: "Log resolved topic identifier and return HTTP 500 {error: toMosaicError(..., TOPIC_META_FAILED)}."
+    contract: "Success wraps metadata as {topic}; failure wraps MosaicError as {error}."
+    must_preserve: true
+concurrency:
+  model: async

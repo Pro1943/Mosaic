@@ -1,0 +1,33 @@
+unit: api-topic-metadata
+bindings:
+  - type: route-declaration
+    name: "Next.js dynamic App Router GET route"
+    source_loc: "../mosaic-api/app/api/topics/[topicId]/route.ts:8"
+    target: "GET /api/topics/:topicId"
+    must_appear_in_target: true
+    notes: "Node.js runtime, force-dynamic; topicId is awaited from route params."
+  - type: filter
+    name: "API CORS/origin middleware"
+    source_loc: "../mosaic-api/middleware.ts:56"
+    target: "GET /api/topics/:topicId"
+    must_appear_in_target: true
+    notes: "Middleware matcher applies origin filtering and preflight handling."
+runtime_config:
+  - key: ALLOWED_ORIGINS
+    source_loc: "../mosaic-api/middleware.ts:31"
+    source: env
+    default_value: "Localhost/127.0.0.1 and Vercel app origins are allow-listed by code."
+    must_appear_in_target: true
+    notes: "Optional comma-separated origin allow-list."
+  - key: SUPABASE_URL
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:8"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Required for topic metadata and linked article reads."
+  - key: SUPABASE_SERVICE_ROLE_KEY
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:8"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Required server-side credential."

@@ -1,0 +1,257 @@
+contracts:
+  - name: api-health
+    unit: api-health
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/health/route.ts:6"
+    contract:
+      method: "GET"
+      path: "/health"
+      request: "No request body"
+      response: "{ status: \"ok\" }"
+      error: "No explicit application error branch"
+      auth: "No route-level auth"
+    target_contract:
+      method: "GET /health -> JSON { status: \"ok\" }"
+      notes: "Observed current contract; no target framework or replacement was specified."
+    semantic_divergence: []
+  - name: api-readiness
+    unit: api-readiness
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/ready/route.ts:10"
+    contract:
+      method: "GET"
+      path: "/api/ready"
+      request: "No request body"
+      response: "{ status: \"ready\" } or { status: \"unavailable\" }"
+      error: "503 when Supabase check fails"
+      auth: "No route-level auth"
+    target_contract:
+      method: "GET /api/ready -> JSON status with HTTP 200 or 503"
+      notes: "Observed current contract; response uses Cache-Control: no-store."
+    semantic_divergence: []
+  - name: api-home-feed
+    unit: api-home-feed
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/home/route.ts:16"
+    contract:
+      method: "GET"
+      path: "/api/home"
+      request: "Optional segment query: initial | rest | all; invalid values normalize to all"
+      response: "{ stories: HomeStory[], status: processing | refreshing | ready }"
+      error: "500 with { error: MosaicError }"
+      auth: "No route-level auth; API middleware applies CORS"
+    target_contract:
+      method: "GET /api/home?segment=... -> current HomeStory[] and status JSON"
+      notes: "Preserve current JSON envelope and status vocabulary; no target runtime was specified."
+    semantic_divergence: []
+  - name: api-home-status
+    unit: api-home-status
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/home/status/route.ts:30"
+    contract:
+      method: "GET"
+      path: "/api/home/status"
+      request: "No request body"
+      response: "{ status: ready|refreshing|stale|error, lastUpdated: string|null, ageSeconds: number|null, refreshStartedAt: string|null, storyCount: number }"
+      error: "500 with the same status-shaped body and status=error"
+      auth: "No route-level auth; middleware classifies as server route"
+    target_contract:
+      method: "GET /api/home/status -> current freshness and refresh-state JSON"
+      notes: "Preserve the fields and state meanings consumed by NewsClient; no target runtime was specified."
+    semantic_divergence: []
+  - name: api-home-more
+    unit: api-home-more
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/home/more/route.ts:12"
+    contract:
+      method: "GET"
+      path: "/api/home/more"
+      request: "Optional offset query, parsed as an integer and clamped to >= 0"
+      response: "{ stories: HomeStory[], status: processing | ready }"
+      error: "500 with { error: MosaicError }"
+      auth: "No route-level auth"
+    target_contract:
+      method: "GET /api/home/more?offset=n -> current HomeStory[] and processing/ready JSON"
+      notes: "Preserve offset paging semantics and asynchronous empty-cache response; no target runtime was specified."
+    semantic_divergence: []
+  - name: api-topic-metadata
+    unit: api-topic-metadata
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/topics/[topicId]/route.ts:8"
+    contract:
+      method: "GET"
+      path: "/api/topics/:topicId"
+      request: "topicId path segment"
+      response: "{ topic: TopicMeta } with topic_id, headline, snippet, published_at, source_count, and sources"
+      error: "500 with { error: MosaicError }; missing cache is represented by TOPIC_NOT_FOUND"
+      auth: "No route-level auth"
+    target_contract:
+      method: "GET /api/topics/:topicId -> current topic metadata JSON"
+      notes: "Success response uses shared cache headers; no target runtime was specified."
+    semantic_divergence: []
+  - name: api-topic-comparison
+    unit: api-topic-comparison
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/topics/[topicId]/comparison/route.ts:9"
+    contract:
+      method: "GET"
+      path: "/api/topics/:topicId/comparison"
+      request: "topicId path segment"
+      response: "{ comparison: { overall_note, claims[] } }"
+      error: "429 RATE_LIMITED with Retry-After and rate-limit headers; 400 for INSUFFICIENT_TOPIC_SOURCES; 500 for other errors"
+      auth: "No route-level auth; 5 requests per client IP per 60 seconds in process-local memory"
+    target_contract:
+      method: "GET /api/topics/:topicId/comparison -> current comparison JSON and error statuses"
+      notes: "Preserve typed claim fields and limit behavior; no target runtime was specified."
+    semantic_divergence: []
+  - name: api-topic-narrative
+    unit: api-topic-narrative
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/topics/[topicId]/narrative/route.ts:9"
+    contract:
+      method: "GET"
+      path: "/api/topics/:topicId/narrative"
+      request: "topicId path segment"
+      response: "{ narrative: { opening_paragraph, sections[], conclusion, coverage_overlap_percent, differs_on } }"
+      error: "429 RATE_LIMITED with Retry-After and rate-limit headers; 400 for INSUFFICIENT_TOPIC_SOURCES; 500 for other errors"
+      auth: "No route-level auth; 5 requests per client IP per 60 seconds in process-local memory"
+    target_contract:
+      method: "GET /api/topics/:topicId/narrative -> current narrative JSON and error statuses"
+      notes: "coverage_overlap_percent is computed by application code from structured claims, not generated by the model."
+    semantic_divergence: []
+  - name: api-flush-cache
+    unit: api-flush-cache
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:29"
+    contract:
+      method: "POST"
+      path: "/api/maintenance/flush-cache"
+      request: "No request body; Authorization: Bearer <CRON_SECRET> or X-Cron-Secret: <CRON_SECRET>"
+      response: "{ flushed: boolean, reason?: string, cacheAgeSeconds?: number }"
+      error: "401 when unauthorized; 500 when initial query or outer operation fails"
+      auth: "If CRON_SECRET is unset, route is permitted only outside production"
+    target_contract:
+      method: "POST /api/maintenance/flush-cache -> current JSON result and HTTP status"
+      notes: "Observed cleanup threshold is 24 hours; no target runtime was specified."
+    semantic_divergence: []
+  - name: api-flush-articles
+    unit: api-flush-articles
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/app/api/maintenance/flush-articles/route.ts:29"
+    contract:
+      method: "POST"
+      path: "/api/maintenance/flush-articles"
+      request: "No request body; Authorization: Bearer <CRON_SECRET> or X-Cron-Secret: <CRON_SECRET>"
+      response: "{ flushed: boolean, reason: string, deletedCount?: number }"
+      error: "401 when unauthorized; 500 for query/deletion or outer failure"
+      auth: "If CRON_SECRET is unset, route is permitted only outside production"
+    target_contract:
+      method: "POST /api/maintenance/flush-articles -> current JSON result and HTTP status"
+      notes: "Observed behavior selects at most 500 articles published before a 31-day cutoff; no target runtime was specified."
+    semantic_divergence: []
+  - name: news-provider-gnews
+    unit: global
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/lib/mosaic/news.ts:45"
+    contract:
+      method: "GET"
+      path: "https://gnews.io/api/v4/top-headlines"
+      request: "General category, English, max 10; API key query parameter"
+      response: "Provider JSON articles normalized to provider/source/headline/author/published_at/body/url"
+      error: "Provider failures are collected by fetchAllNews; all-provider empty result raises NEWS_ALL_PROVIDERS_FAILED"
+      auth: "GNEWS_API_KEY in query parameter"
+    target_contract:
+      method: "Existing GNews HTTP request and normalized article shape"
+      notes: "External provider contract observed in source; no replacement was requested."
+    semantic_divergence: []
+  - name: news-provider-newsdata
+    unit: global
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/lib/mosaic/news.ts:69"
+    contract:
+      method: "GET"
+      path: "https://newsdata.io/api/1/news"
+      request: "Language=en, q=world; API key query parameter"
+      response: "Provider results normalized to common article fields"
+      error: "Provider failures are collected by fetchAllNews"
+      auth: "NEWSDATA_API_KEY in query parameter"
+    target_contract:
+      method: "Existing NewsData HTTP request and normalized article shape"
+      notes: "External provider contract observed in source; no replacement was requested."
+    semantic_divergence: []
+  - name: news-provider-currents
+    unit: global
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/lib/mosaic/news.ts:93"
+    contract:
+      method: "GET"
+      path: "https://api.currentsapi.services/v1/search"
+      request: "Language=en, keywords=world; API key query parameter"
+      response: "Provider news normalized to common article fields"
+      error: "Provider failures are collected by fetchAllNews"
+      auth: "CURRENTS_API_KEY in query parameter"
+    target_contract:
+      method: "Existing Currents HTTP request and normalized article shape"
+      notes: "External provider contract observed in source; no replacement was requested."
+    semantic_divergence: []
+  - name: ai-groq-generation
+    unit: global
+    type: rest
+    stability: must_preserve
+    source_loc: "../mosaic-api/lib/mosaic/ai.ts:179"
+    contract:
+      method: "POST"
+      path: "https://api.groq.com/openai/v1/chat/completions"
+      request: "OpenAI-compatible messages, model, temperature 0.2, JSON/JSON-schema response format"
+      response: "JSON response parsed and validated against Zod schemas"
+      error: "Models/key rotation attempted; exhausted Groq path falls back to Gemini"
+      auth: "Bearer token from GROQ_API_KEY, GROQ_API_KEY_2, or GROQ_API_KEY_3"
+    target_contract:
+      method: "Existing Groq structured-generation request/response behavior"
+      notes: "Groq is selected when MOSAIC_AI_PROVIDER=groq; no replacement was requested."
+    semantic_divergence: []
+  - name: ai-gemini-generation
+    unit: global
+    type: sdk
+    stability: must_preserve
+    source_loc: "../mosaic-api/lib/mosaic/ai.ts:245"
+    contract:
+      method: "GoogleGenAI.models.generateContent"
+      path: "Gemini model selected from GEMINI_HOMEPAGE_MODELS or GEMINI_ANALYSIS_MODELS"
+      request: "Prompt, system instruction, JSON MIME type, provider schema, temperature 0.2"
+      response: "JSON text parsed and optionally Zod-validated"
+      error: "Configured Gemini models are attempted in sequence; exhaustion yields GEMINI_ALL_MODELS_FAILED"
+      auth: "Gemini key rotation from GEMINI_API_KEY and optional numbered keys"
+    target_contract:
+      method: "Existing Gemini structured-generation request/response behavior"
+      notes: "No replacement was requested."
+    semantic_divergence: []
+  - name: supabase-persistence
+    unit: global
+    type: sql
+    stability: must_preserve
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:6"
+    contract:
+      method: "Supabase JavaScript client queries"
+      path: "Postgres tables defined under mosaic/supabase/migrations/"
+      request: "CRUD/upsert/select against articles, topics, topic links, caches, and ingestion_runs"
+      response: "Typed application rows and JSONB cache payloads"
+      error: "Supabase errors are translated to MosaicError in DB helpers or readiness failures"
+      auth: "SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; service-role client"
+    target_contract:
+      method: "Existing table/column/key constraints and persisted JSON shapes"
+      notes: "The schema is documented in data-model.md; no schema redesign or target database was requested."
+    semantic_divergence: []

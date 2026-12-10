@@ -1,0 +1,51 @@
+unit: api-topic-narrative
+bindings:
+  - type: route-declaration
+    name: "Next.js dynamic App Router GET route"
+    source_loc: "../mosaic-api/app/api/topics/[topicId]/narrative/route.ts:9"
+    target: "GET /api/topics/:topicId/narrative"
+    must_appear_in_target: true
+    notes: "Node.js runtime, force-dynamic; path parameter is topicId."
+  - type: convention
+    name: "Process-local per-IP rate limiter"
+    source_loc: "../mosaic-api/app/api/topics/[topicId]/narrative/route.ts:16"
+    target: "narrative:<client-ip>"
+    must_appear_in_target: true
+    notes: "Limit is five requests per 60 seconds per process."
+  - type: filter
+    name: "API CORS/origin middleware"
+    source_loc: "../mosaic-api/middleware.ts:56"
+    target: "GET /api/topics/:topicId/narrative"
+    must_appear_in_target: true
+    notes: "Middleware matcher applies origin filtering and preflight handling."
+runtime_config:
+  - key: ALLOWED_ORIGINS
+    source_loc: "../mosaic-api/middleware.ts:31"
+    source: env
+    default_value: "Localhost/127.0.0.1 and Vercel app origins are allow-listed by code."
+    must_appear_in_target: true
+    notes: "Optional comma-separated origin allow-list."
+  - key: SUPABASE_URL
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:8"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Required for topic, source, and analysis cache reads/writes."
+  - key: SUPABASE_SERVICE_ROLE_KEY
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:8"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Required server-side credential."
+  - key: GEMINI_API_KEY
+    source_loc: "../mosaic-api/lib/mosaic/ai.ts:85"
+    source: env
+    default_value: "Optional numbered Gemini keys and Groq keys/models are also supported; provider selection is configurable."
+    must_appear_in_target: true
+    notes: "At least one configured AI route must be available to generate uncached analysis."
+  - key: MOSAIC_AI_PROVIDER
+    source_loc: "../mosaic-api/lib/mosaic/ai.ts:113"
+    source: env
+    default_value: "Gemini path when unset; groq selects Groq first."
+    must_appear_in_target: true
+    notes: "Selects the primary AI provider path."

@@ -1,0 +1,43 @@
+flows:
+  - name: browser-theme-preference
+    medium: local-storage
+    key: "mosaic-theme"
+    writer:
+      unit: web-home
+      source_loc: "components/theme-provider.tsx:47"
+    reader:
+      unit: web-news-feed
+      source_loc: "components/theme-provider.tsx:30"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Choose dark mode on the landing page, navigate to /news, reload, and confirm the stored preference is applied."
+    notes: "The shared ThemeProvider exposes the toggle on every routed page; this row records a representative cross-route write/read path."
+  - name: homepage-story-cache-feed-to-pagination
+    medium: database
+    key: "homepage_story_cache rows, keyed by topic_id"
+    writer:
+      unit: api-home-feed
+      source_loc: "../mosaic-api/lib/mosaic/db.ts:554"
+    reader:
+      unit: api-home-more
+      source_loc: "../mosaic-api/app/api/home/more/route.ts:21"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "Refresh the initial feed, then request increasing offsets and confirm cards are read from the same persisted cache without duplicate topic IDs."
+    notes: "The feed route schedules refreshSegment; pipeline card generation persists homepage_story_cache rows. The more route reads the same cache at its requested offset and generates additional cards when empty."
+  - name: ingestion-lease-status
+    medium: database
+    key: "ingestion_runs.details.lock plus finished_at"
+    writer:
+      unit: api-home-feed
+      source_loc: "../mosaic-api/lib/mosaic/db.ts:82"
+    reader:
+      unit: api-home-status
+      source_loc: "../mosaic-api/app/api/home/status/route.ts:47"
+    pairing: matched
+    must_preserve: true
+    must_confirm: null
+    verification_hint: "During a refresh, poll /api/home/status and confirm refreshStartedAt/status reflects the active lease; after completion, confirm the lease is released."
+    notes: "Refresh orchestration creates and releases a temporary database lock row; the status endpoint interprets recent lock rows to report refresh state."

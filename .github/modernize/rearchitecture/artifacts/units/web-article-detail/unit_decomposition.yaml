@@ -1,0 +1,7 @@
+unit: web-article-detail
+commit: false
+candidate_splits:
+  - id: "components/article-client.tsx:28-191"
+    drivers: [concern_split, execution_model_split]
+    rationale: "The view combines topic metadata loading, two parallel analysis requests, and independent source/coverage/error panels with separate pending and failure states."
+    source_slice: {file: "components/article-client.tsx", lines: [28, 191]}

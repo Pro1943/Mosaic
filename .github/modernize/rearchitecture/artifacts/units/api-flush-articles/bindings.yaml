@@ -1,0 +1,45 @@
+unit: api-flush-articles
+bindings:
+  - type: route-declaration
+    name: "Next.js App Router POST route"
+    source_loc: "../mosaic-api/app/api/maintenance/flush-articles/route.ts:29"
+    target: "POST /api/maintenance/flush-articles"
+    must_appear_in_target: true
+    notes: "Node.js runtime; force-dynamic."
+  - type: convention
+    name: "Bearer/X-Cron-Secret authorization"
+    source_loc: "../mosaic-api/app/api/maintenance/flush-articles/route.ts:10"
+    target: "CRON_SECRET"
+    must_appear_in_target: true
+    notes: "If secret is unset, authorization succeeds only when NODE_ENV is not production."
+  - type: filter
+    name: "API CORS/origin middleware"
+    source_loc: "../mosaic-api/middleware.ts:56"
+    target: "POST /api/maintenance/flush-articles"
+    must_appear_in_target: true
+    notes: "Middleware matcher applies origin filtering and preflight handling."
+runtime_config:
+  - key: ALLOWED_ORIGINS
+    source_loc: "../mosaic-api/middleware.ts:31"
+    source: env
+    default_value: "Localhost/127.0.0.1 and Vercel app origins are allow-listed by code."
+    must_appear_in_target: true
+    notes: "Optional comma-separated origin allow-list."
+  - key: CRON_SECRET
+    source_loc: "../mosaic-api/app/api/maintenance/flush-articles/route.ts:11"
+    source: env
+    default_value: "Unset is allowed only outside production."
+    must_appear_in_target: true
+    notes: "Credential is accepted as Bearer authorization or X-Cron-Secret."
+  - key: SUPABASE_URL
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:8"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Required for selection/deletion and topic validation."
+  - key: SUPABASE_SERVICE_ROLE_KEY
+    source_loc: "../mosaic-api/lib/mosaic/supabase.ts:8"
+    source: env
+    default_value: null
+    must_appear_in_target: true
+    notes: "Required server-side credential."

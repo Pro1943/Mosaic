@@ -1,0 +1,305 @@
+units:
+  - name: web-home
+    trigger: page
+    trigger_detail: "GET /"
+    source_anchors:
+      - path: app/page.tsx
+        line: 4
+      - path: components/home-client.tsx
+        line: 11
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: api-readiness
+        via: "GET /api/ready readiness probe"
+    shared_refs:
+      - module: web_shell
+        used_fields: [Header, Footer]
+      - module: web_root_layout
+        used_fields: [RootLayout, metadata, viewport]
+      - module: web_theme
+        used_fields: [ThemeProvider, ThemeToggle]
+      - module: web_api_client
+        used_fields: [getApiUrl]
+      - module: web_app_error_boundary
+        used_fields: [GlobalError]
+      - module: web_gradient_button
+        used_fields: [GradientButton]
+  - name: web-news-feed
+    trigger: page
+    trigger_detail: "GET /news"
+    source_anchors:
+      - path: app/news/page.tsx
+        line: 4
+      - path: components/news-client.tsx
+        line: 49
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: api-home-status
+        via: "GET /api/home/status polling"
+      - unit: api-home-feed
+        via: "GET /api/home"
+      - unit: api-home-more
+        via: "GET /api/home/more?offset="
+    shared_refs:
+      - module: web_shell
+        used_fields: [Header, Footer]
+      - module: web_root_layout
+        used_fields: [RootLayout, metadata, viewport]
+      - module: web_theme
+        used_fields: [ThemeProvider, ThemeToggle]
+      - module: web_api_client
+        used_fields: [getApiUrl]
+      - module: web_types
+        used_fields: [HomeStory, MosaicError]
+      - module: web_error_panel
+        used_fields: [ErrorPanel]
+      - module: web_app_error_boundary
+        used_fields: [GlobalError]
+      - module: web_gradient_button
+        used_fields: [GradientButton]
+  - name: web-article-detail
+    trigger: page
+    trigger_detail: "GET /article/:topicId"
+    source_anchors:
+      - path: app/article/[topicId]/page.tsx
+        line: 4
+      - path: components/article-client.tsx
+        line: 28
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: api-topic-metadata
+        via: "GET /api/topics/:topicId"
+      - unit: api-topic-comparison
+        via: "GET /api/topics/:topicId/comparison"
+      - unit: api-topic-narrative
+        via: "GET /api/topics/:topicId/narrative"
+    shared_refs:
+      - module: web_shell
+        used_fields: [Header, Footer]
+      - module: web_root_layout
+        used_fields: [RootLayout, metadata, viewport]
+      - module: web_theme
+        used_fields: [ThemeProvider, ThemeToggle]
+      - module: web_api_client
+        used_fields: [getApiUrl]
+      - module: web_types
+        used_fields: [ComparisonAnalysis, MosaicError, NarrativeAnalysis, TopicMeta]
+      - module: web_error_panel
+        used_fields: [ErrorPanel]
+      - module: web_app_error_boundary
+        used_fields: [GlobalError]
+      - module: web_gradient_button
+        used_fields: [GradientButton]
+  - name: web-error-page
+    trigger: page
+    trigger_detail: "GET /error?code=&message="
+    source_anchors:
+      - path: app/error/page.tsx
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: web_shell
+        used_fields: [Header, Footer]
+      - module: web_root_layout
+        used_fields: [RootLayout, metadata, viewport]
+      - module: web_theme
+        used_fields: [ThemeProvider, ThemeToggle]
+      - module: web_app_error_boundary
+        used_fields: [GlobalError]
+      - module: web_gradient_button
+        used_fields: [GradientButton]
+  - name: api-health
+    trigger: api
+    trigger_detail: "GET /health"
+    source_anchors:
+      - path: ../mosaic-api/app/health/route.ts
+        line: 6
+    exported_signature:
+      - method: "GET() -> JSON { status: \"ok\" }"
+        source_loc: "../mosaic-api/app/health/route.ts:6"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-readiness
+    trigger: api
+    trigger_detail: "GET /api/ready"
+    source_anchors:
+      - path: ../mosaic-api/app/api/ready/route.ts
+        line: 10
+    exported_signature:
+      - method: "GET() -> JSON { status: \"ready\" | \"unavailable\" }"
+        source_loc: "../mosaic-api/app/api/ready/route.ts:10"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_supabase
+        used_fields: [getSupabaseAdmin]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-home-feed
+    trigger: api
+    trigger_detail: "GET /api/home?segment=initial|rest|all"
+    source_anchors:
+      - path: ../mosaic-api/app/api/home/route.ts
+        line: 16
+    exported_signature:
+      - method: "GET(Request) -> JSON { stories: HomeStory[], status: processing|refreshing|ready } | { error: MosaicError }"
+        source_loc: "../mosaic-api/app/api/home/route.ts:16"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_pipeline
+        used_fields: [getCachedHomepage, refreshSegment]
+      - module: api_db
+        used_fields: [getLastIngestionAt, FRESHNESS_THRESHOLD_MS]
+      - module: api_env
+        used_fields: [toMosaicError]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-home-status
+    trigger: api
+    trigger_detail: "GET /api/home/status"
+    source_anchors:
+      - path: ../mosaic-api/app/api/home/status/route.ts
+        line: 30
+    exported_signature:
+      - method: "GET() -> JSON { status, lastUpdated, ageSeconds, refreshStartedAt, storyCount }"
+        source_loc: "../mosaic-api/app/api/home/status/route.ts:30"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_pipeline
+        used_fields: [refreshSegment]
+      - module: api_db
+        used_fields: [getLastIngestionAt, getPreferredHomeStories, FRESHNESS_THRESHOLD_MS]
+      - module: api_supabase
+        used_fields: [getSupabaseAdmin]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-home-more
+    trigger: api
+    trigger_detail: "GET /api/home/more?offset=<integer>"
+    source_anchors:
+      - path: ../mosaic-api/app/api/home/more/route.ts
+        line: 12
+    exported_signature:
+      - method: "GET(Request) -> JSON { stories: HomeStory[], status: processing|ready } | { error: MosaicError }"
+        source_loc: "../mosaic-api/app/api/home/more/route.ts:12"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_pipeline
+        used_fields: [generateMoreHomepageCards, getCachedHomepage, refreshSegment]
+      - module: api_env
+        used_fields: [toMosaicError]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-topic-metadata
+    trigger: api
+    trigger_detail: "GET /api/topics/:topicId"
+    source_anchors:
+      - path: ../mosaic-api/app/api/topics/[topicId]/route.ts
+        line: 8
+    exported_signature:
+      - method: "GET(Request, { params: Promise<{ topicId: string }> }) -> JSON { topic: TopicMeta } | { error: MosaicError }"
+        source_loc: "../mosaic-api/app/api/topics/[topicId]/route.ts:8"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_db
+        used_fields: [getTopicMeta]
+      - module: api_env
+        used_fields: [toMosaicError]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-topic-comparison
+    trigger: api
+    trigger_detail: "GET /api/topics/:topicId/comparison"
+    source_anchors:
+      - path: ../mosaic-api/app/api/topics/[topicId]/comparison/route.ts
+        line: 9
+    exported_signature:
+      - method: "GET(Request, { params: Promise<{ topicId: string }> }) -> JSON { comparison: ComparisonAnalysis } | { error: MosaicError }"
+        source_loc: "../mosaic-api/app/api/topics/[topicId]/comparison/route.ts:9"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_pipeline
+        used_fields: [getOrCreateComparison]
+      - module: api_rate_limit
+        used_fields: [checkRateLimit, getClientIp]
+      - module: api_env
+        used_fields: [toMosaicError]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-topic-narrative
+    trigger: api
+    trigger_detail: "GET /api/topics/:topicId/narrative"
+    source_anchors:
+      - path: ../mosaic-api/app/api/topics/[topicId]/narrative/route.ts
+        line: 9
+    exported_signature:
+      - method: "GET(Request, { params: Promise<{ topicId: string }> }) -> JSON { narrative: NarrativeAnalysis } | { error: MosaicError }"
+        source_loc: "../mosaic-api/app/api/topics/[topicId]/narrative/route.ts:9"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_pipeline
+        used_fields: [getOrCreateNarrative]
+      - module: api_rate_limit
+        used_fields: [checkRateLimit, getClientIp]
+      - module: api_env
+        used_fields: [toMosaicError]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-flush-cache
+    trigger: api
+    trigger_detail: "POST /api/maintenance/flush-cache"
+    source_anchors:
+      - path: ../mosaic-api/app/api/maintenance/flush-cache/route.ts
+        line: 29
+    exported_signature:
+      - method: "POST(Request) -> JSON { flushed, reason?, cacheAgeSeconds? }"
+        source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:29"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_supabase
+        used_fields: [getSupabaseAdmin]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]
+  - name: api-flush-articles
+    trigger: api
+    trigger_detail: "POST /api/maintenance/flush-articles"
+    source_anchors:
+      - path: ../mosaic-api/app/api/maintenance/flush-articles/route.ts
+        line: 29
+    exported_signature:
+      - method: "POST(Request) -> JSON { flushed, reason, deletedCount? }"
+        source_loc: "../mosaic-api/app/api/maintenance/flush-articles/route.ts:29"
+        stability: must_preserve
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: api_supabase
+        used_fields: [getSupabaseAdmin]
+      - module: api_db
+        used_fields: [deleteInvalidTopics]
+      - module: api_cors_middleware
+        used_fields: [middleware, isAllowedOrigin]

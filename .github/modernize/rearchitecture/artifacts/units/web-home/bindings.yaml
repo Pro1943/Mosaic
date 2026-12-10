@@ -1,0 +1,15 @@
+unit: web-home
+bindings:
+  - type: route-declaration
+    name: "Next.js App Router page"
+    source_loc: "app/page.tsx:4"
+    target: "GET /"
+    must_appear_in_target: true
+    notes: "Server page composes Header, HomeClient, and Footer."
+runtime_config:
+  - key: NEXT_PUBLIC_MOSAIC_API_URL
+    source_loc: "lib/mosaic/api.ts:2"
+    source: env
+    default_value: "Next config rewrite has a deployed API fallback; client URL helper throws if unset."
+    must_appear_in_target: true
+    notes: "Used by the mounted readiness probe."

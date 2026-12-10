@@ -1,0 +1,25 @@
+unit: api-topic-comparison
+side_effects:
+  - source_loc: "../mosaic-api/app/api/topics/[topicId]/comparison/route.ts:17"
+    effect: "Tracks client-IP request timestamps in a process-local sliding window."
+    must_preserve: true
+  - source_loc: "../mosaic-api/lib/mosaic/pipeline.ts:289"
+    effect: "On cache miss, obtains source claims, generates comparison JSON, and persists the comparison cache; concurrent same-topic requests share a process-local promise."
+    must_preserve: true
+branches:
+  - source_loc: "../mosaic-api/app/api/topics/[topicId]/comparison/route.ts:17"
+    condition: "Client IP has already made five requests during the preceding 60 seconds."
+    behavior: "Return HTTP 429 with Retry-After: 60 and rate-limit headers."
+    must_preserve: true
+  - source_loc: "../mosaic-api/lib/mosaic/pipeline.ts:330"
+    condition: "Fewer than two source articles exist or no source claims can be extracted."
+    behavior: "Raise a typed comparison error; insufficient source count maps to HTTP 400."
+    must_preserve: true
+error_paths:
+  - source_loc: "../mosaic-api/app/api/topics/[topicId]/comparison/route.ts:34"
+    trigger: "Cache, source extraction, AI generation, or persistence fails."
+    outcome: "Log topic identifier and return JSON MosaicError with HTTP 400 for INSUFFICIENT_TOPIC_SOURCES, otherwise HTTP 500."
+    contract: "Rate-limited response is HTTP 429; success is {comparison}."
+    must_preserve: true
+concurrency:
+  model: async

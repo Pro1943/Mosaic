@@ -1,0 +1,7 @@
+unit: web-news-feed
+commit: false
+candidate_splits:
+  - id: "components/news-client.tsx:49-311"
+    drivers: [concern_split, execution_model_split]
+    rationale: "One client component owns polling, feed retrieval, retry/cooldown state, pagination, and story-card rendering; these concerns use different async lifecycles."
+    source_slice: {file: "components/news-client.tsx", lines: [49, 311]}

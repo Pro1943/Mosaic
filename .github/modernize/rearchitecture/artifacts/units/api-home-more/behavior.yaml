@@ -1,0 +1,26 @@
+unit: api-home-more
+side_effects:
+  - source_loc: "../mosaic-api/app/api/home/more/route.ts:26"
+    effect: "When no cache rows exist at the offset, schedules additional card generation and a rest-segment refresh in Next.js after()."
+    must_preserve: true
+branches:
+  - source_loc: "../mosaic-api/app/api/home/more/route.ts:16"
+    condition: "offset query is missing, invalid, negative, or a valid integer."
+    behavior: "Default invalid/missing input to zero and clamp parsed offset to a non-negative integer."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/home/more/route.ts:21"
+    condition: "Cache returns no stories at the requested offset."
+    behavior: "Return immediately with an empty stories array and status=processing while background generation runs."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/home/more/route.ts:43"
+    condition: "Cached rows exist."
+    behavior: "Return stories with status=ready and short shared-cache headers."
+    must_preserve: true
+error_paths:
+  - source_loc: "../mosaic-api/app/api/home/more/route.ts:48"
+    trigger: "An uncaught route operation fails."
+    outcome: "Log failure and return HTTP 500 {error: toMosaicError(..., HOME_MORE_FAILED)}."
+    contract: "Successful cached response uses the HomeStory[] envelope; empty processing response is HTTP 200."
+    must_preserve: true
+concurrency:
+  model: async

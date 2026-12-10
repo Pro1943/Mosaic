@@ -1,0 +1,49 @@
+unit: web-news-feed
+side_effects:
+  - source_loc: "components/news-client.tsx:103"
+    effect: "Polls /api/home/status without cache every 3 seconds while data is refreshing/stale; stops after a three-minute timeout and exposes retry UI."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:177"
+    effect: "Fetches the initial story list from /api/home after status is ready."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:234"
+    effect: "Requests additional stories from /api/home/more using current story count as offset, removes duplicate topic IDs, and retries processing responses at 1.5-second intervals up to eight attempts."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:274"
+    effect: "On fetch-more failure, shows a cooldown and disables another fetch for 300 seconds."
+    must_preserve: true
+branches:
+  - source_loc: "components/news-client.tsx:117"
+    condition: "Status response is ready."
+    behavior: "Stop polling and request initial stories."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:124"
+    condition: "Status response reports error."
+    behavior: "Show STATUS_ERROR and stop loading."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:130"
+    condition: "Status remains refreshing/stale until timeout."
+    behavior: "Update loading subtitle; continue status polling; on timeout show retry UI."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:69"
+    condition: "Initial feed request sets an error."
+    behavior: "Navigate to /error with encoded code/message; the component also renders an inline error panel before navigation."
+    must_preserve: true
+error_paths:
+  - source_loc: "components/news-client.tsx:187"
+    trigger: "Initial feed endpoint returns non-JSON, non-OK, or an error payload."
+    outcome: "Stop loading and display the corresponding API/HTTP error."
+    contract: "HTTP response content must be JSON for feed parsing; API errors use { error: MosaicError }."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:213"
+    trigger: "Initial status/feed request throws."
+    outcome: "Set HOME_REQUEST_FAILED or STATUS_ERROR; status fetch failures retry until timeout."
+    contract: "Error code/message are sent to /error query parameters."
+    must_preserve: true
+  - source_loc: "components/news-client.tsx:234"
+    trigger: "More-stories request fails or returns non-JSON."
+    outcome: "Show fetch error and enter the 300-second cooldown."
+    contract: "No further fetch-more action is enabled during cooldown."
+    must_preserve: true
+concurrency:
+  model: event-loop

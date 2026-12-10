@@ -1,0 +1,15 @@
+unit: web-error-page
+bindings:
+  - type: route-declaration
+    name: "Next.js App Router page"
+    source_loc: "app/error/page.tsx:65"
+    target: "GET /error"
+    must_appear_in_target: true
+    notes: "Client page reads query parameters under Suspense."
+  - type: convention
+    name: "URLSearchParams and client navigation"
+    source_loc: "app/error/page.tsx:12"
+    target: "ErrorContent"
+    must_appear_in_target: true
+    notes: "code/message query values are presented as user-visible text."
+runtime_config: []

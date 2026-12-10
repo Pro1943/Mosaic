@@ -1,0 +1,13 @@
+unit: web-home
+side_effects:
+  - source_loc: "components/home-client.tsx:13"
+    effect: "Makes one no-store GET request to /api/ready after mount; request failure is intentionally ignored and does not block the landing page."
+    must_preserve: true
+branches:
+  - source_loc: "components/home-client.tsx:55"
+    condition: "Visitor activates either Read The News call to action."
+    behavior: "Navigate to /news."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

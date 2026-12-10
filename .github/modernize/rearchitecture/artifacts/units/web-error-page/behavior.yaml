@@ -1,0 +1,14 @@
+unit: web-error-page
+side_effects: []
+branches:
+  - source_loc: "app/error/page.tsx:15"
+    condition: "code or message query parameter is absent."
+    behavior: "Use ERROR_OCCURRED and the default unexpected-error message."
+    must_preserve: true
+  - source_loc: "app/error/page.tsx:31"
+    condition: "Visitor chooses Back to Home, News Feed, or Try Again."
+    behavior: "Navigate to /, navigate to /news, or reload the current page respectively."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

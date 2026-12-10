@@ -1,0 +1,29 @@
+unit: api-home-feed
+side_effects:
+  - source_loc: "../mosaic-api/app/api/home/route.ts:46"
+    effect: "Schedules a background refreshSegment call using Next.js after() when the initial story chunk is short or stale."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/home/route.ts:36"
+    effect: "Runs an initial refresh synchronously for an initial segment or an empty cache, then rereads the cached chunk."
+    must_preserve: true
+branches:
+  - source_loc: "../mosaic-api/app/api/home/route.ts:19"
+    condition: "segment query is initial, rest, all, or another value."
+    behavior: "Normalize recognized values to initial/rest; all other values become all."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/home/route.ts:30"
+    condition: "Cached stories are below three, or last ingestion is absent/older than one hour."
+    behavior: "Refresh initial data when segment is initial or no stories exist; schedule remaining/selected segment in background."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/home/route.ts:52"
+    condition: "Stories are empty, stale, or fresh."
+    behavior: "Return processing, refreshing, or ready status respectively with current story array."
+    must_preserve: true
+error_paths:
+  - source_loc: "../mosaic-api/app/api/home/route.ts:62"
+    trigger: "An uncaught cache/freshness/read operation fails."
+    outcome: "Log failure and return HTTP 500 {error: toMosaicError(..., HOME_FEED_FAILED)}."
+    contract: "JSON error envelope; success has Cache-Control s-maxage=30, stale-while-revalidate=60, stale-if-error=300."
+    must_preserve: true
+concurrency:
+  model: async

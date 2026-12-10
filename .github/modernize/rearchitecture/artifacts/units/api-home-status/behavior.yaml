@@ -1,0 +1,22 @@
+unit: api-home-status
+side_effects:
+  - source_loc: "../mosaic-api/app/api/home/status/route.ts:88"
+    effect: "Schedules refreshSegment('initial') in Next.js after() when data is stale and the in-process trigger cooldown has elapsed."
+    must_preserve: true
+branches:
+  - source_loc: "../mosaic-api/app/api/home/status/route.ts:47"
+    condition: "Recent failed ingestion_runs rows are queried."
+    behavior: "Treat the newest row whose details.lock is true as an active lock and return its started_at value when present."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/home/status/route.ts:74"
+    condition: "An active lock exists, data is stale, or data is fresh."
+    behavior: "Report ready when at least one cached story exists, refreshing when none exists and a refresh is active/scheduled, or ready for fresh data."
+    must_preserve: true
+error_paths:
+  - source_loc: "../mosaic-api/app/api/home/status/route.ts:108"
+    trigger: "Supabase initialization or an uncaught query fails."
+    outcome: "Return HTTP 500 with status-shaped body and status=error, null timestamps, and storyCount=0."
+    contract: "Response shape is retained on both success and failure."
+    must_preserve: true
+concurrency:
+  model: async

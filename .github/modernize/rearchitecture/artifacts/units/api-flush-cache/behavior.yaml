@@ -1,0 +1,26 @@
+unit: api-flush-cache
+side_effects:
+  - source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:71"
+    effect: "When the newest homepage cache entry is at least 24 hours old, issues stale-row deletes for homepage_story_cache, narrative_cache, comparison_cache, and article_extractions in parallel."
+    must_preserve: true
+branches:
+  - source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:30"
+    condition: "CRON_SECRET is missing in production or supplied credentials do not match."
+    behavior: "Return HTTP 401."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:54"
+    condition: "Homepage cache is empty or newest row is younger than 24 hours."
+    behavior: "Return flushed=false with a reason and do not issue cache deletes."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:68"
+    condition: "Newest homepage cache row is at least 24 hours old."
+    behavior: "Delete rows older than the 24-hour cutoff from the four cache tables; deletion promises are awaited with Promise.allSettled."
+    must_preserve: true
+error_paths:
+  - source_loc: "../mosaic-api/app/api/maintenance/flush-cache/route.ts:43"
+    trigger: "Newest homepage cache query returns an error or the outer handler throws."
+    outcome: "Return HTTP 500 with flushed=false and a reason."
+    contract: "Authorization failure is HTTP 401; normal no-op/flush outcomes are HTTP 200."
+    must_preserve: true
+concurrency:
+  model: async

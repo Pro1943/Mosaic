@@ -1,0 +1,17 @@
+unit: api-readiness
+side_effects:
+  - source_loc: "../mosaic-api/app/api/ready/route.ts:11"
+    effect: "Queries ingestion_runs at most once per 30 seconds per process to verify Supabase connectivity."
+    must_preserve: true
+branches:
+  - source_loc: "../mosaic-api/app/api/ready/route.ts:11"
+    condition: "No recent successful readiness query has occurred."
+    behavior: "Run a one-row Supabase query; success returns {status: ready} with no-store."
+    must_preserve: true
+  - source_loc: "../mosaic-api/app/api/ready/route.ts:19"
+    condition: "Supabase query or client initialization fails."
+    behavior: "Return HTTP 503 with {status: unavailable} and no-store."
+    must_preserve: true
+error_paths: []
+concurrency:
+  model: event-loop

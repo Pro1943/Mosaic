@@ -1,0 +1,21 @@
+unit: web-article-detail
+bindings:
+  - type: route-declaration
+    name: "Next.js dynamic App Router page"
+    source_loc: "app/article/[topicId]/page.tsx:4"
+    target: "GET /article/:topicId"
+    must_appear_in_target: true
+    notes: "Dynamic route params are awaited as a Promise and passed to ArticleClient."
+  - type: convention
+    name: "Client component effects and request cancellation"
+    source_loc: "components/article-client.tsx:39"
+    target: "ArticleClient"
+    must_appear_in_target: true
+    notes: "Fetches topic before parallel analysis requests; AbortController cancels on unmount."
+runtime_config:
+  - key: NEXT_PUBLIC_MOSAIC_API_URL
+    source_loc: "lib/mosaic/api.ts:2"
+    source: env
+    default_value: "Next config rewrite has a deployed API fallback; client URL helper throws if unset."
+    must_appear_in_target: true
+    notes: "Used for topic metadata, comparison, and narrative requests."
