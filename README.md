@@ -50,6 +50,14 @@ Open a story to review its sources, compare material claims, and read a synthesi
   <img src="./images/article-page.png" width="100%" alt="Mosaic story comparison showing source overlap and publisher coverage">
 </p>
 
+### By the numbers
+
+The landing page highlights a snapshot of Mosaic's stories compared, outlets covered, articles stored, and claims compared.
+
+<p align="center">
+  <img src="./images/live-states.png" width="100%" alt="Mosaic live statistics showing stories, outlets, articles, and claims">
+</p>
+
 ### Choose a theme
 
 The interface supports light and dark themes, with the mark and browser icon adapting to the selected appearance.
