@@ -6,6 +6,7 @@ import { motion } from 'motion/react'
 import { ArrowRight, GitBranch, Layers3, Percent, ShieldCheck } from 'lucide-react'
 import { TypewriterTitle } from './typewriter-title'
 import { GradientButton } from './ui/gradient-button'
+import { LiveStatsStrip } from './live-stats-strip'
 import { getApiUrl } from '@/lib/mosaic/api'
 
 export function HomeClient() {
@@ -59,6 +60,8 @@ export function HomeClient() {
           </motion.div>
         </motion.div>
       </section>
+
+      <LiveStatsStrip />
 
       <motion.section
         initial={{ opacity: 0, y: 35 }}
